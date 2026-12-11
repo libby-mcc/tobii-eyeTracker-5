@@ -169,3 +169,5 @@ In both sketches, the main things to change are:
 | p5.js: *connected – waiting for valid gaze* | The bridge is up but isn't getting data. Start `gaze_osc.py` and look at the screen. |
 | p5.js: no webcam | Open the sketch through `http://localhost` (not `file://`) and allow camera access. |
 | `pip` or `python` not recognized | Python isn't on your PATH. Reinstall with **"Add python.exe to PATH"** ticked, or try `py` instead of `python`. |
+
+** Claude Code was used to write this README.md file
