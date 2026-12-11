@@ -1,6 +1,6 @@
 # TOBII EYE TRACKER 5
 *Stream Tobii Eye Tracker 5 gaze data into Processing (Java) or p5.js using Python and OSC.<br>
-By Elizabeth McCaffrey, September 2026*
+By Elizabeth (Libby) McCaffrey, Fall 2026*
 
 ## Overview
 These scripts read live gaze data from a Tobii Eye Tracker 5 through Tobii's built-in Stream Engine (the `tobii_stream_engine.dll` that comes with Tobii Experience). Python sends that data over OSC, and a sketch receives it and draws with it.
@@ -35,15 +35,14 @@ The Tobii Eye Tracker 5 is a device for eye and head tracking. It's built for vi
 
 1. **Plug in the tracker.** Windows should download the drivers and **Tobii Experience** automatically. Give it at least 5 minutes; it should open by itself when it's done. If it doesn't, install it from the [official Tobii page](https://gaming.tobii.com/getstarted/).
 2. **Calibrate.** In Tobii Experience, follow the on-screen setup. Then click the **gear icon → Improve calibration**. Sit where you'll be sitting while you use the sketches.
-3. **Re-calibrate when you move.** If you change your seat, monitor or viewing distance a lot, run the calibration again. Inaccurate gaze is almost always a calibration problem.
-4. **Close other eye-tracking apps** (Tobii Ghost, games, Talon and so on) that might be using the device.
+3. **Re-calibrate when you move.** If you change your seat, monitor or viewing distance a lot, run the calibration again. Inaccurate gaze is almost always a calibration problem.V
 
 ### Licensing: please read
 The Tobii Eye Tracker 5 is licensed for **interactive use only**: you may use it as live input, but you may **not** store eye-tracking data or send it to another device or network. From the [Tobii end-user license agreement](https://gaming.tobii.com/tobii-eye-tracking-end-user-license-use-agreement/):
 
 > *1.1 You are hereby granted a license to use Tobii Eye Tracking solely for your own use, which includes Interactive Use. "Interactive Use" is the use of Eye Tracking Data as a user input for interactive experiences in games or other software, excluding the right to store Eye Tracking Data, or transfer Eye Tracking Data to another computing device or network. "Eye Tracking Data" is data about a user's eye gaze, pupil size, facial expression, behaviour, presence, head pose or position from Tobii Eye Tracking, in raw or processed form, on its own or in combination with other information.*
 
-That's why every script here sends data only to `127.0.0.1` (this computer). **Don't change the hosts to another machine's address, and don't log gaze data to files.** Follow the license terms whenever you use the device.
+That's why every script here sends data only to `127.0.0.1` (this computer). **Don't change the hosts to another machine's address, and don't log gaze data to files.** Follow the license terms whenever you use the device (Consult with a professor before publishing the work if you have questions).
 
 ## 2. Set up Python
 Open a terminal (PowerShell or Command Prompt) and install the packages:
@@ -106,13 +105,7 @@ Browsers can't receive OSC, so p5.js needs `osc_to_websocket.py` running in betw
    python osc_to_websocket.py
    ```
    It prints `Serving WebSocket on ws://127.0.0.1:8081`, then `browser connected` once the sketch connects.
-3. **Terminal 3:** serve the sketch folder and open it in a browser:
-   ```bash
-   cd path/to/tobii-eyeTracker-5/p5js
-   python -m http.server 8000
-   ```
-   Then go to **http://localhost:8000** in Chrome.
-   (VS Code's **Live Server** extension also works: right-click `index.html` → *Open with Live Server*.)
+3. **Terminal 3:** open sketch with Live Server
 4. **Allow camera access** when the browser asks, then press **F** to go full screen.
 
 **Keys:** `F` toggles full screen, `C` clears the trail.
@@ -120,7 +113,6 @@ Browsers can't receive OSC, so p5.js needs `osc_to_websocket.py` running in betw
 **Notes**
 - **Run the bridge _or_ the Processing sketch, not both.** They both listen on OSC port 12001, and only one program can use it at a time.
 - **Full screen matters.** Tobii reports gaze relative to the whole monitor, so the crosshair only lines up when the canvas covers the whole screen. Browsers only allow full screen after a key press or click, which is why it's on the **F** key.
-- **Why a local server instead of double-clicking `index.html`?** Browsers often block the webcam on `file://` pages. `localhost` is treated as secure, so the camera works.
 - **p5.js Web Editor:** you can paste `sketch.js` into [editor.p5js.org](https://editor.p5js.org) instead. Chrome usually allows an https page to connect to `ws://127.0.0.1`, but some browsers (such as Safari) block it. If it won't connect, use the local server.
 - Gaze data still never leaves your computer: the WebSocket listens only on `127.0.0.1`.
 - `WS_URL` in `sketch.js` must match `WS_PORT` in `osc_to_websocket.py` (default `8081`).
@@ -128,7 +120,7 @@ Browsers can't receive OSC, so p5.js needs `osc_to_websocket.py` running in betw
 ## Scripts
 | Script | What it does |
 | --- | --- |
-| [tobii_probe.py](python/tobii_probe.py) | **Run first.** Checks that the Tobii DLL loads, that it has the functions the scripts need, and that the tracker is found. |
+| [tobii_probe.py](python/tobii_probe.py) | **Run first.** Checks that the Tobii DLL loads, that it has the scripts it needs, and that the tracker is found. |
 | [gaze_console.py](python/gaze_console.py) | Prints live gaze samples to the console and reports the real sample rate when you quit. Good for debugging and checking accuracy. |
 | [gaze_osc.py](python/gaze_osc.py) | **The sender.** Streams gaze data as OSC to `127.0.0.1:12001`. Needed for both Processing and p5.js. |
 | [osc_to_websocket.py](python/osc_to_websocket.py) | **p5.js only.** Receives OSC on port 12001 and forwards it to the browser as JSON on `ws://127.0.0.1:8081`. |
@@ -147,7 +139,7 @@ Each gaze sample is sent as:
 - **OSC (Processing):** address `/gaze`, arguments `x, y, valid`
 - **WebSocket (p5.js):** JSON text, e.g. `{"x": 0.512, "y": 0.487, "valid": 1}`
 
-Values are passed through exactly as the tracker reports them: no smoothing or clamping. Gaze can go slightly outside `0–1` if you look past the edge of the screen. To get pixels, multiply by the canvas size (`map(x, 0, 1, 0, width)`).
+Values are passed through exactly as the tracker reports them: no smoothing or clamping.
 
 The sample rate is set by the device, not by the sketch. Run `gaze_console.py` and press Ctrl+C to measure yours.
 
@@ -166,7 +158,7 @@ In both sketches, the main things to change are:
 | `Not found: C:\Program Files\Tobii\Tobii EyeX\tobii_stream_engine.dll` | Tobii Experience isn't installed or is installed somewhere else. Find `tobii_stream_engine.dll` on your computer and change `TOBII_DIR` at the top of each Python script. |
 | `Need 64-bit Python` | Install 64-bit Python from python.org. |
 | `WinError 126` when loading the DLL | A file the DLL depends on is missing. Load the DLL from its install folder (don't copy it elsewhere) and reinstall Tobii Experience if needed. |
-| `No eye tracker found` / `No devices found` | Check that the tracker is plugged in and Tobii Experience is running, and close other apps that use it (Tobii Ghost, games, Talon). |
+| `No eye tracker found` / `No devices found` | Check that the tracker is plugged in and Tobii Experience is running, and close other apps that may use it.
 | Python crashes at `tobii_device_create` | Set `USE_FIELD_OF_USE = False` near the top of `gaze_console.py` / `gaze_osc.py`. |
 | `Missing python-osc` / `Missing websockets` | `pip install python-osc websockets` |
 | Gaze is offset or jittery | Re-calibrate in Tobii Experience (gear icon → Improve calibration), and make sure the sketch is full screen. |
